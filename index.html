@@ -12,7 +12,7 @@
     <div class="wrap">
     <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
     <h1>Curso de Databricks</h1>
-    <p>Ingesta de datos desde cero · 8 clases · 16 horas</p>
+    <p>Ingesta de datos desde cero · 8 clases</p>
     <nav aria-label="En esta página"><a href="#cronograma">Carta Gantt</a><a href="#programa">Qué veremos</a><a href="#materiales">Materiales</a></nav>
     </div>
   </header>
@@ -20,6 +20,7 @@
     <section id="cronograma" aria-labelledby="titulo-gantt">
       <h2 id="titulo-gantt">Carta Gantt</h2>
       <p><strong>Martes y viernes, de 11:00 a 13:00</strong> (hora de Santiago).</p>
+      <p>Las clases 4 y 5 comparten la sesión del martes 1 de diciembre.</p>
       <div class="table-scroll" role="region" aria-label="Carta Gantt por semana. Desplázate horizontalmente para ver todas las fechas" tabindex="0">
         <table>
           <thead><tr><th scope="col">Clase</th><th scope="col">16–22 nov.</th><th scope="col">23–29 nov.</th><th scope="col">30 nov.–6 dic.</th><th scope="col">7–13 dic.</th><th scope="col">14–20 dic.</th></tr></thead>
@@ -27,7 +28,7 @@
             <tr><th scope="row"><a href="#clase-1">1. Primera carga</a></th><td><span class="bar agreed">Mar 17</span></td><td></td><td></td><td></td><td></td></tr>
             <tr><th scope="row"><a href="#clase-2">2. Preparar datos</a></th><td><span class="bar agreed">Vie 20</span></td><td></td><td></td><td></td><td></td></tr>
             <tr><th scope="row"><a href="#clase-3">3. SAP con YAML</a></th><td></td><td><span class="bar">Mar 24</span></td><td></td><td></td><td></td></tr>
-            <tr><th scope="row"><a href="#clase-4">4. Drive y SAP en Gold</a></th><td></td><td><span class="bar">Vie 27</span></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row"><a href="#clase-4">4. Drive y SAP en Gold</a></th><td></td><td></td><td><span class="bar">Mar 1</span></td><td></td><td></td></tr>
             <tr><th scope="row"><a href="#clase-5">5. Actualizar y reprocesar</a></th><td></td><td></td><td><span class="bar">Mar 1</span></td><td></td><td></td></tr>
             <tr><th scope="row"><a href="#clase-6">6. Errores e IA</a></th><td></td><td></td><td><span class="bar">Vie 4</span></td><td></td><td></td></tr>
             <tr><th scope="row"><a href="#clase-7">7. Segunda fuente</a></th><td></td><td></td><td></td><td><span class="bar">Vie 11</span></td><td></td></tr>
@@ -42,8 +43,8 @@
         <li id="clase-1"><span class="lesson-number">Clase 1</span><h3><a href="clase-1.html">Entorno e ingesta en Databricks</a></h3><p>Recorreremos el entorno, veremos las opciones nativas de carga y seguiremos un CSV desde el volumen hasta la tabla.</p></li>
         <li id="clase-2"><span class="lesson-number">Clase 2</span><h3><a href="clase-2.html">Preparar los datos</a></h3><p>Revisaremos formatos, campos obligatorios, valores vacíos y duplicados. Elegiremos una muestra autorizada de Tecfluid para practicar.</p></li>
         <li id="clase-3"><span class="lesson-number">Clase 3</span><h3><a href="clase-3.html">Configurar SAP con YAML</a></h3><p>Seguiremos una consulta de órdenes de compra de SAP Perú hasta Bronze. Cada participante editará su YAML y corregirá un error antes de dejar preparado el piloto.</p></li>
-        <li id="clase-4"><span class="lesson-number">Clase 4</span><h3><a href="clase-4.html">Dos fuentes, una tabla Gold</a></h3><p>Seguiremos dos flujos independientes, uno desde Google Drive y otro desde SAP, y compararemos presupuesto y realizado en Gold.</p></li>
-        <li id="clase-5"><span class="lesson-number">Clase 5</span><h3>Actualizar y repetir una carga</h3><p>Procesaremos una segunda entrega y veremos qué ocurre al repetir una ejecución. Revisaremos cómo evitar filas duplicadas o reemplazos accidentales.</p></li>
+        <li id="clase-4"><span class="lesson-number">Clase 4</span><h3><a href="clase-4.html">Dos fuentes, una tabla Gold</a></h3><p>Primer bloque de la sesión del 1 de diciembre. Seguiremos Drive y SAP hasta comparar presupuesto y realizado en Gold.</p></li>
+        <li id="clase-5"><span class="lesson-number">Clase 5</span><h3><a href="clase-5.html">Actualizar y repetir una carga</a></h3><p>Segundo bloque de la sesión del 1 de diciembre. Mostraremos cómo incorporar una corrección de la planilla y comprobar que repetirla deja el mismo resultado.</p></li>
         <li id="clase-6"><span class="lesson-number">Clase 6</span><h3>Resolver errores con apoyo de IA</h3><p>Diagnosticaremos errores de rutas, archivos y YAML. En una práctica breve, le pediremos a un agente de IA que explique un error de ejemplo y comprobaremos su sugerencia en el historial de ejecución.</p></li>
         <li id="clase-7"><span class="lesson-number">Clase 7</span><h3>Configurar una segunda fuente</h3><p>Adaptaremos la plantilla a otro conjunto de datos compatible, ejecutaremos la carga y validaremos el resultado.</p></li>
         <li id="clase-8"><span class="lesson-number">Clase 8</span><h3>Práctica final</h3><p>Cada participante completará el proceso de carga y validación con una guía de consulta. Revisaremos dudas y cuándo escalar un problema.</p></li>
@@ -58,6 +59,7 @@
         <li><a href="ejemplo-carga.yaml" download>Ejemplo de configuración YAML para CSV</a></li>
         <li><a href="clase-3.html#consulta">Clase 3 · Práctica de SAP con YAML</a></li>
         <li><a href="clase-4.html">Clase 4 · Guía de la demostración</a></li>
+        <li><a href="clase-5.html">Clase 5 · Actualización y reproceso</a></li>
       </ul>
     </section>
   </main>
