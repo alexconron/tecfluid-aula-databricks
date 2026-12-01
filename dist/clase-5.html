@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Clase 5 de Databricks. Procesar una corrección de la planilla y comprobar la repetición de una carga.">
-  <title>Clase 5 · Actualizar y repetir una carga | Tecfluid</title>
+  <meta name="description" content="Clase 5 de Databricks. Repetir una carga completa y comprobar que Gold refleja el origen.">
+  <title>Clase 5 · Validar una recarga completa | Tecfluid</title>
   <link rel="stylesheet" href="style.css?v=2">
   <style>
     .pasos { padding-left: 1.25rem; margin: .75rem 0 0; }
@@ -18,12 +18,12 @@
   <header>
     <div class="wrap">
       <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
-      <h1>Actualizar y repetir una carga</h1>
+      <h1>Validar una recarga completa</h1>
       <p>Clase 5 · Martes 1 de diciembre · 12:10–13:00, hora de Santiago</p>
       <nav aria-label="Curso y secciones de la clase">
         <a href="index.html#clase-5">Volver al curso</a>
         <a href="clase-4.html">Clase 4</a>
-        <a href="#correccion">Segunda entrega</a>
+        <a href="#correccion">Recarga</a>
         <a href="#validacion">Validación</a>
       </nav>
     </div>
@@ -31,27 +31,28 @@
   <main class="wrap">
     <section id="correccion" aria-labelledby="titulo-correccion">
       <h2 id="titulo-correccion">¿Qué cambia si corrigen el presupuesto?</h2>
-      <p>Retomamos el KAM A de la clase 4. En una segunda entrega, la planilla corrige su presupuesto de octubre de 100.000 a 105.000 USD. SAP conserva el realizado de 85.000 USD.</p>
+      <p>Retomamos el KAM A de la clase 4. La planilla corrige su presupuesto de octubre de 100.000 a 105.000 USD. SAP trae 85.000 USD de realizado para el mismo corte.</p>
+      <p class="nota"><strong>Cada corrida lee las dos fuentes completas para el corte configurado.</strong> Bronze y Silver reemplazan sus tablas de salida. Gold vuelve a cruzar las dos Silver y reemplaza su tabla completa con el resultado nuevo.</p>
       <div class="table-scroll" role="region" aria-label="Comparación entre las tres ejecuciones" tabindex="0">
         <table class="tabla-reproceso">
           <caption>Ejemplo ficticio para el mismo año, mes y KAM</caption>
           <thead><tr><th scope="col">Ejecución</th><th scope="col">Presupuesto (USD)</th><th scope="col">Realizado (USD)</th><th scope="col">Diferencia (USD)</th><th scope="col">Filas para la clave</th></tr></thead>
           <tbody>
             <tr><th scope="row">Carga inicial</th><td>100.000</td><td>85.000</td><td>−15.000</td><td>1</td></tr>
-            <tr><th scope="row">Entrega corregida</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
-            <tr><th scope="row">Repetición de la corrección</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
+            <tr><th scope="row">Recarga completa con la corrección</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
+            <tr><th scope="row">Otra recarga con las mismas fuentes</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="nota">En la demo, las tablas corresponden a un solo corte. Antes de usar <code>overwrite</code> en una tabla con varios períodos, revisa qué filas reemplaza esa escritura.</p>
+      <p>En la demo, <code>overwrite</code> reemplaza la tabla de salida y el job la vuelve a construir con el corte de octubre.</p>
     </section>
     <section id="validacion" aria-labelledby="titulo-validacion">
-      <h2 id="titulo-validacion">Cómo comprobar el reproceso</h2>
+      <h2 id="titulo-validacion">Cómo comprobar que un dato quedó actualizado</h2>
       <ol class="pasos">
-        <li><strong>12:10–12:20.</strong> Anotar el corte y los valores de la primera carga. Usar año, mes y KAM como clave de Gold.</li>
-        <li><strong>12:20–12:35.</strong> Mostrar dónde entra una planilla corregida y qué tareas hay que volver a ejecutar para que llegue a Gold.</li>
-        <li><strong>12:35–12:50.</strong> Comparar la corrección con su repetición. Revisar conteo de filas, claves repetidas y los importes de la clave elegida.</li>
-        <li><strong>12:50–13:00.</strong> Revisar en el historial qué corrida escribió la tabla y qué tarea mirar cuando el resultado difiere.</li>
+        <li><strong>12:10–12:20.</strong> Identificar el período y el dato que reportaron. Comprobar primero qué valor trae la fuente.</li>
+        <li><strong>12:20–12:35.</strong> Abrir el job y mostrar cómo se ejecuta la recarga completa. Ubicar el <code>overwrite</code> en los notebooks.</li>
+        <li><strong>12:35–12:50.</strong> Confirmar que la corrida terminó y buscar en Gold el mismo dato que se revisó en el origen.</li>
+        <li><strong>12:50–13:00.</strong> Si persiste la diferencia, revisar en qué etapa aparece por primera vez. Anotar el dato y la corrida para el ticket.</li>
       </ol>
     </section>
   </main>
