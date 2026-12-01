@@ -3,57 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Clase 5 de Databricks. Repetir una carga completa y comprobar que Gold refleja el origen.">
-  <title>Clase 5 · Validar una recarga completa | Tecfluid</title>
+  <meta name="description" content="Cierre de la sesión de Databricks. Seguir un dato faltante desde Gold hasta SAP y registrar el diagnóstico.">
+  <title>Clase 5 · El job terminó, pero falta un dato | Tecfluid</title>
   <link rel="stylesheet" href="style.css?v=2">
   <style>
     .pasos { padding-left: 1.25rem; margin: .75rem 0 0; }
-    .pasos li + li { margin-top: .65rem; }
-    .nota { margin: 1rem 0 0; padding: .8rem 1.15rem; border-left: .3rem solid var(--violet); background: var(--lavender); }
-    .tabla-reproceso th:first-child { width: auto; }
-    .tabla-reproceso caption { padding: .5rem; text-align: left; }
+    .pasos li + li { margin-top: .7rem; }
+    .caso { padding: .8rem 1.15rem; border-left: .3rem solid var(--violet); background: var(--lavender); }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
       <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
-      <h1>Validar una recarga completa</h1>
-      <p>Clase 5 · Martes 1 de diciembre · 12:10–13:00, hora de Santiago</p>
+      <h1>El job terminó, pero falta un dato</h1>
+      <p>Clase 5 · Martes 1 de diciembre · Demostración de 12:10 a 12:35, hora de Santiago</p>
       <nav aria-label="Curso y secciones de la clase">
         <a href="index.html#clase-5">Volver al curso</a>
         <a href="clase-4.html">Clase 4</a>
-        <a href="#correccion">Recarga</a>
-        <a href="#validacion">Validación</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#ticket">Qué anotar en el ticket</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <section id="correccion" aria-labelledby="titulo-correccion">
-      <h2 id="titulo-correccion">¿Qué cambia si corrigen el presupuesto?</h2>
-      <p>Retomamos el KAM A de la clase 4. La planilla corrige su presupuesto de octubre de 100.000 a 105.000 USD. SAP trae 85.000 USD de realizado para el mismo corte.</p>
-      <p class="nota"><strong>Cada corrida lee las dos fuentes completas para el corte configurado.</strong> Bronze y Silver reemplazan sus tablas de salida. Gold vuelve a cruzar las dos Silver y reemplaza su tabla completa con el resultado nuevo.</p>
-      <div class="table-scroll" role="region" aria-label="Comparación entre las tres ejecuciones" tabindex="0">
-        <table class="tabla-reproceso">
-          <caption>Ejemplo ficticio para el mismo año, mes y KAM</caption>
-          <thead><tr><th scope="col">Ejecución</th><th scope="col">Presupuesto (USD)</th><th scope="col">Realizado (USD)</th><th scope="col">Diferencia (USD)</th><th scope="col">Filas para la clave</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Carga inicial</th><td>100.000</td><td>85.000</td><td>−15.000</td><td>1</td></tr>
-            <tr><th scope="row">Recarga completa con la corrección</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
-            <tr><th scope="row">Otra recarga con las mismas fuentes</th><td>105.000</td><td>85.000</td><td>−20.000</td><td>1</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>En la demo, <code>overwrite</code> reemplaza la tabla de salida y el job la vuelve a construir con el corte de octubre.</p>
-    </section>
-    <section id="validacion" aria-labelledby="titulo-validacion">
-      <h2 id="titulo-validacion">Cómo comprobar que un dato quedó actualizado</h2>
+    <section id="diagnostico" aria-labelledby="titulo-diagnostico">
+      <h2 id="titulo-diagnostico">Seguir un KAM desde Gold hasta SAP</h2>
+      <p class="caso">«Veo el presupuesto de octubre, pero el realizado de este KAM aparece vacío».</p>
       <ol class="pasos">
-        <li><strong>12:10–12:20.</strong> Identificar el período y el dato que reportaron. Comprobar primero qué valor trae la fuente.</li>
-        <li><strong>12:20–12:35.</strong> Abrir el job y mostrar cómo se ejecuta la recarga completa. Ubicar el <code>overwrite</code> en los notebooks.</li>
-        <li><strong>12:35–12:50.</strong> Confirmar que la corrida terminó y buscar en Gold el mismo dato que se revisó en el origen.</li>
-        <li><strong>12:50–13:00.</strong> Si persiste la diferencia, revisar en qué etapa aparece por primera vez. Anotar el dato y la corrida para el ticket.</li>
+        <li><strong>12:10–12:15 · Gold.</strong> Buscar el mismo año, mes y KAM del reporte. Ubicar la fila marcada como <code>SOLO_DRIVE</code> y confirmar el estado de la corrida.</li>
+        <li><strong>12:15–12:25 · Silver y Bronze de SAP.</strong> Buscar ese KAM en las dos etapas. Si aparece en Bronze, revisar qué nombre, período e importe llegaron y cómo se aplicaron las reglas de Silver. Si falta desde Bronze, revisar la consulta y sus filtros en el origen.</li>
+        <li><strong>12:25–12:35 · Hallazgo.</strong> Mostrar la primera etapa donde falta el dato o cambia de valor. Si Gold contiene el dato y el dashboard sigue vacío, revisar su fuente, su última actualización y sus filtros.</li>
       </ol>
+    </section>
+    <section id="ticket" aria-labelledby="titulo-ticket">
+      <h2 id="titulo-ticket">Qué dejar en el ticket</h2>
+      <p>Anotar el reporte afectado, el período y el KAM, el valor esperado, el valor encontrado, la primera etapa donde difieren y el enlace a la corrida. Después de la demostración, queda tiempo para preguntas.</p>
     </section>
   </main>
   <footer class="wrap">Material de apoyo para Tecfluid</footer>
