@@ -1,0 +1,22 @@
+{
+  "name": "Tecfluid Clase 07 - Ingesta inversa a Google Sheets",
+  "max_concurrent_runs": 1,
+  "schedule": {
+    "quartz_cron_expression": "0 0 9,15 * * ?",
+    "timezone_id": "America/Santiago",
+    "pause_status": "PAUSED"
+  },
+  "parameters": [
+    {"name": "version_demo", "default": "1"},
+    {"name": "publicar", "default": "no"},
+    {"name": "spreadsheet_id", "default": ""},
+    {"name": "pestana", "default": "Demo CTF Peru"},
+    {"name": "secret_scope", "default": ""},
+    {"name": "secret_key", "default": ""}
+  ],
+  "tasks": [{
+    "task_key": "ingesta_inversa",
+    "timeout_seconds": 900,
+    "notebook_task": {"notebook_path": "/Shared/Tecfluid Clase 7/07_Ingesta_Inversa"}
+  }]
+}
