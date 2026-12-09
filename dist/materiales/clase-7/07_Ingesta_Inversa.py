@@ -1,9 +1,15 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Clase 07 — De Databricks a Google Sheets
-# MAGIC Seba nos contó que el aplicativo de CTF Perú necesita leer una hoja que se actualice dos veces al día. Vamos a probarlo con tres órdenes ficticias.
-# MAGIC Primero ejecuta con `publicar = no` para ver qué saldría de Databricks. Para probar la escritura, comparte una hoja de prueba con la cuenta de servicio y dale permiso de edición.
-# MAGIC Publica la versión 1 y después la 2. Revisa en la hoja que cambió PE-001, que salió PE-002 y que apareció PE-004.
+# MAGIC # Clase 7 · De Databricks a Google Sheets
+# MAGIC
+# MAGIC Vamos a consultar tres órdenes de compra ficticias en Databricks y subirlas a una hoja de prueba. Después cambiaremos los datos y revisaremos qué quedó en la misma pestaña.
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 1. Elegir la versión de la muestra
+# MAGIC
+# MAGIC Parte con `version_demo = 1` y `publicar = no`. Así puedes revisar los datos en Databricks antes de escribir en la hoja.
 
 # COMMAND ----------
 
@@ -13,6 +19,13 @@ dbutils.widgets.text("spreadsheet_id", "")
 dbutils.widgets.text("pestana", "Demo CTF Peru")
 dbutils.widgets.text("secret_scope", "")
 dbutils.widgets.text("secret_key", "")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 2. Consultar las órdenes en Databricks
+# MAGIC
+# MAGIC La consulta devuelve el número de orden, el estado y el monto en soles. Revisa en la salida que cada orden aparezca una sola vez.
 
 # COMMAND ----------
 
@@ -47,6 +60,13 @@ if len(ids) != len(set(ids)):
 
 # COMMAND ----------
 
+# MAGIC %md
+# MAGIC ## 3. Preparar las filas para Google Sheets
+# MAGIC
+# MAGIC Sheets recibe primero los encabezados y después las filas. Le pedimos que reemplace los valores de las columnas A:C de la pestaña de prueba. Si el nuevo corte tiene menos filas, se borran los valores que sobran.
+
+# COMMAND ----------
+
 def celda(valor):
     if valor is None:
         return {}
@@ -76,8 +96,21 @@ def preparar_actualizacion(propiedades, filas):
         }]
     }
 
+# COMMAND ----------
 
-def publicar_y_validar(filas):
+# MAGIC %md
+# MAGIC ## 4. Escribir en la pestaña de prueba
+# MAGIC
+# MAGIC 1. Crea una pestaña de prueba y dale permiso de edición a la cuenta de servicio.
+# MAGIC 2. Completa `spreadsheet_id` y `pestana`. En `secret_scope` y `secret_key` van los nombres con que Databricks encuentra la credencial.
+# MAGIC 3. Cambia `publicar` a `si` y ejecuta el notebook completo.
+# MAGIC
+# MAGIC Si falta `google.auth`, agrega `google-auth` y `requests` al entorno del notebook.
+
+# COMMAND ----------
+
+
+def publicar_y_leer(filas):
     import json
     from urllib.parse import quote
 
@@ -129,8 +162,7 @@ def publicar_y_validar(filas):
     except requests.exceptions.RequestException as error:
         raise RuntimeError("Falló la conexión con Google Sheets. Revisa acceso de red y vuelve a ejecutar.") from error
 
-    if resultado.get("values", []) != filas:
-        raise RuntimeError("Google Sheets contiene valores distintos a la salida de Databricks.")
+    return resultado.get("values", [])
 
 
 # COMMAND ----------
@@ -138,8 +170,24 @@ def publicar_y_validar(filas):
 publicar = dbutils.widgets.get("publicar")
 if publicar not in ("no", "si"):
     raise ValueError("El parámetro publicar debe ser no o si.")
-if publicar == "si":
-    publicar_y_validar(filas)
+filas_en_hoja = publicar_y_leer(filas) if publicar == "si" else None
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 5. Comprobar qué quedó en la hoja
+# MAGIC
+# MAGIC El notebook compara la hoja con el resultado de la consulta. Cambia a `version_demo = 2`, ejecuta de nuevo con `publicar = si` y abre la misma pestaña.
+# MAGIC
+# MAGIC - ¿La orden PE-001 quedó cerrada por 140 soles?
+# MAGIC - ¿Salió PE-002 y apareció PE-004?
+# MAGIC - ¿PE-003 sigue con el mismo estado y monto?
+
+# COMMAND ----------
+
+if filas_en_hoja is not None:
+    if filas_en_hoja != filas:
+        raise RuntimeError("Google Sheets contiene valores distintos a la salida de Databricks.")
     print(f"Versión {version} publicada y verificada. Filas: {len(ids)}.")
 else:
     print(f"Vista previa de la versión {version}. Filas: {len(ids)}. Órdenes: {', '.join(ids)}.")
@@ -147,8 +195,6 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Antes de cerrar
-# MAGIC - Revisa las columnas A:C. Ahí quedan los datos de la última corrida. Deja esas columnas para la demo.
-# MAGIC - Si falta `google.auth`, agrega `google-auth` y `requests` al entorno del notebook.
-# MAGIC - Abre el job y revisa la salida de la corrida. Dejamos las 09:00 y las 15:00 de Santiago como ejemplo, con el horario pausado.
-# MAGIC - Cuando esté la tabla de Perú, confirma qué columnas necesita el aplicativo y quién le dará acceso a la cuenta de servicio.
+# MAGIC ## 6. Revisar el job
+# MAGIC
+# MAGIC Abre el job **Tecfluid Clase 07 - Ingesta inversa a Google Sheets** y busca en **Runs** la corrida que dejó la versión 2. En **Schedules** están las 09:00 y las 15:00 de Santiago como ejemplo. El horario está pausado.
