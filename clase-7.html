@@ -23,18 +23,30 @@
   </header>
   <main class="wrap">
     <section aria-labelledby="titulo-caso">
-      <h2 id="titulo-caso">Qué pidió Seba</h2>
-      <p>El aplicativo de CTF Perú necesita leer una hoja de Google Sheets que se actualice dos veces al día. En la clase vamos a probar cómo llenar esa hoja desde Databricks con tres órdenes ficticias.</p>
+      <h2 id="titulo-caso">La hoja que lee el aplicativo de CTF Perú</h2>
+      <p>El aplicativo necesita una hoja de Google Sheets que se actualice dos veces al día. En la demo vamos a usar órdenes de compra ficticias para seguir el dato desde la consulta en Databricks hasta la hoja.</p>
       <p><a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#notebook/1756726403415249">Abrir el notebook en Databricks</a> · <a href="materiales/clase-7/07_Ingesta_Inversa.py" download>Descargar el notebook</a></p>
     </section>
     <section id="demo" aria-labelledby="titulo-demo">
-      <h2 id="titulo-demo">Probemos con dos corridas</h2>
+      <h2 id="titulo-demo">Demostración</h2>
       <ol>
-        <li>Primero corre la versión 1 con <code>publicar = no</code> para ver los datos en Databricks.</li>
-        <li>En una hoja de prueba, dale permiso de edición a la cuenta de servicio. Completa <code>spreadsheet_id</code>, <code>pestana</code>, <code>secret_scope</code> y <code>secret_key</code>. Vuelve a correr la versión 1 con <code>publicar = si</code> y abre la hoja.</li>
-        <li>Cambia <code>version_demo</code> a <code>2</code> y ejecuta de nuevo. Busca la orden <code>PE-001</code>. Debería quedar cerrada por 140 soles. Revisa que ya no esté la <code>PE-002</code> y que aparezca la <code>PE-004</code>.</li>
+        <li><strong>Consultar.</strong> Corre la versión 1 con <code>publicar = no</code>. Revisa el número de orden, el estado y el monto en la salida de Databricks.</li>
+        <li><strong>Escribir.</strong> Dale permiso de edición a la cuenta de servicio en la hoja de prueba. Completa los parámetros de la hoja, de la pestaña y del secreto en Databricks. Vuelve a correr la versión 1 con <code>publicar = si</code>.</li>
+        <li><strong>Comprobar.</strong> Corre la versión 2 con <code>publicar = si</code>. Abre la misma pestaña y compara las órdenes con la tabla de abajo.</li>
       </ol>
       <p>Usa las columnas A:C solo para la prueba. En cada corrida el notebook reemplaza sus datos y vuelve a leer la hoja para comprobar qué quedó escrito. <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateCellsRequest">API de Google Sheets</a></p>
+      <div class="table-scroll" role="region" aria-label="Cambios esperados en Google Sheets" tabindex="0">
+        <table>
+          <caption>Órdenes ficticias en la misma pestaña después de cada corrida</caption>
+          <thead><tr><th scope="col">Orden</th><th scope="col">Versión 1</th><th scope="col">Versión 2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PE-001</th><td>En proceso, S/ 120</td><td>Cerrado, S/ 140</td></tr>
+            <tr><th scope="row">PE-002</th><td>Pendiente, S/ 80</td><td>—</td></tr>
+            <tr><th scope="row">PE-003</th><td>Cerrado, S/ 200</td><td>Cerrado, S/ 200</td></tr>
+            <tr><th scope="row">PE-004</th><td>—</td><td>Pendiente, S/ 95</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
     <section id="job" aria-labelledby="titulo-job">
       <h2 id="titulo-job">Cómo dejarlo programado</h2>
