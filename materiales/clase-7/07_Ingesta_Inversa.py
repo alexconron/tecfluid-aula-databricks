@@ -1,9 +1,9 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Clase 07 · Ingesta inversa de Databricks a Google Sheets
-# MAGIC El aplicativo de CTF Perú necesita una hoja actualizada dos veces al día. Esta demostración usa datos ficticios.
-# MAGIC Ejecuta la versión 1 y luego la 2. En la segunda cambia PE-001, desaparece PE-002 y se incorpora PE-004.
-# MAGIC Primero usa `publicar = no`. Para escribir, configura una hoja de pruebas y comparte el archivo con la cuenta de servicio como editora.
+# MAGIC # Clase 07 — De Databricks a Google Sheets
+# MAGIC Seba nos contó que el aplicativo de CTF Perú necesita leer una hoja que se actualice dos veces al día. Vamos a probarlo con tres órdenes ficticias.
+# MAGIC Primero ejecuta con `publicar = no` para ver qué saldría de Databricks. Para probar la escritura, comparte una hoja de prueba con la cuenta de servicio y dale permiso de edición.
+# MAGIC Publica la versión 1 y después la 2. Revisa en la hoja que cambió PE-001, que salió PE-002 y que apareció PE-004.
 
 # COMMAND ----------
 
@@ -147,8 +147,8 @@ else:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Repaso
-# MAGIC - La pestaña de pruebas dedica las columnas A:C a la exportación. Una sola actualización publica los valores vigentes y limpia los valores anteriores de esas columnas.
-# MAGIC - Si el módulo `google.auth` no está disponible, agrega `google-auth` y `requests` al entorno de Python del notebook.
-# MAGIC - En Jobs & Pipelines, revisa la salida de la tarea y muestra dos horarios de ejemplo en la zona America/Santiago.
-# MAGIC - Para el caso real, confirma la tabla definitiva de Perú, los encabezados que consume el aplicativo y la identidad con permiso de edición.
+# MAGIC ## Antes de cerrar
+# MAGIC - Revisa las columnas A:C. Ahí quedan los datos de la última corrida. Deja esas columnas para la demo.
+# MAGIC - Si falta `google.auth`, agrega `google-auth` y `requests` al entorno del notebook.
+# MAGIC - Abre el job y revisa la salida de la corrida. Dejamos las 09:00 y las 15:00 de Santiago como ejemplo, con el horario pausado.
+# MAGIC - Cuando esté la tabla de Perú, confirma qué columnas necesita el aplicativo y quién le dará acceso a la cuenta de servicio.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Demostración de publicación de Databricks a Google Sheets con dos versiones de datos ficticios para el caso CTF Perú.">
+  <meta name="description" content="Clase 7 de Tecfluid. Cómo pasar datos de Databricks a Google Sheets y actualizar la hoja desde un job.">
   <title>Clase 7 · Ingesta inversa | Tecfluid</title>
   <link rel="stylesheet" href="style.css?v=2">
 </head>
@@ -11,8 +11,8 @@
   <header>
     <div class="wrap">
       <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
-      <h1>Ingesta inversa de Databricks a Google Sheets</h1>
-      <p>Clase 7 · Caso CTF Perú</p>
+      <h1>De Databricks a Google Sheets</h1>
+      <p>Clase 7</p>
       <nav aria-label="Curso y secciones de la clase">
         <a href="index.html#clase-7">Volver al curso</a>
         <a href="#demo">Demostración</a>
@@ -23,23 +23,23 @@
   </header>
   <main class="wrap">
     <section aria-labelledby="titulo-caso">
-      <h2 id="titulo-caso">El caso del aplicativo de CTF Perú</h2>
-      <p>El aplicativo necesita consultar una hoja actualizada dos veces al día. El flujo previsto pasa de SAP Perú por BigQuery y Databricks hasta Google Sheets. En la clase partimos en Databricks con una muestra ficticia y seguimos el dato hasta la hoja.</p>
+      <h2 id="titulo-caso">Qué pidió Seba</h2>
+      <p>El aplicativo de CTF Perú necesita leer una hoja de Google Sheets que se actualice dos veces al día. En la clase vamos a probar cómo llenar esa hoja desde Databricks con tres órdenes ficticias.</p>
       <p><a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#notebook/1756726403415249">Abrir el notebook en Databricks</a> · <a href="materiales/clase-7/07_Ingesta_Inversa.py" download>Descargar el notebook</a></p>
     </section>
     <section id="demo" aria-labelledby="titulo-demo">
-      <h2 id="titulo-demo">Publicar y comprobar dos versiones</h2>
+      <h2 id="titulo-demo">Probemos con dos corridas</h2>
       <ol>
-        <li>Con <code>publicar = no</code>, ejecuta <code>version_demo = 1</code>. Revisa los encabezados <code>orden_id</code>, <code>estado</code> y <code>monto_pen</code>.</li>
-        <li>Para probar la escritura, usa una pestaña dedicada de Google Sheets con permiso de edición para la cuenta de servicio. Completa <code>spreadsheet_id</code>, <code>pestana</code>, <code>secret_scope</code> y <code>secret_key</code>. Ejecuta con <code>publicar = si</code>.</li>
-        <li>Ejecuta <code>version_demo = 2</code> y compara la salida con la hoja. La orden <code>PE-001</code> cambia a Cerrado con monto 140, <code>PE-002</code> desaparece y <code>PE-004</code> se incorpora. <code>PE-003</code> permanece igual.</li>
+        <li>Primero corre la versión 1 con <code>publicar = no</code> para ver los datos en Databricks.</li>
+        <li>En una hoja de prueba, dale permiso de edición a la cuenta de servicio. Completa <code>spreadsheet_id</code>, <code>pestana</code>, <code>secret_scope</code> y <code>secret_key</code>. Vuelve a correr la versión 1 con <code>publicar = si</code> y abre la hoja.</li>
+        <li>Cambia <code>version_demo</code> a <code>2</code> y ejecuta de nuevo. Busca la orden <code>PE-001</code>. Debería quedar cerrada por 140 soles. Revisa que ya no esté la <code>PE-002</code> y que aparezca la <code>PE-004</code>.</li>
       </ol>
-      <p>La demo reserva las columnas A:C de la pestaña. Cada publicación reemplaza los valores de esas columnas y el notebook los lee de vuelta para verificar el resultado. <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateCellsRequest">Referencia de Google Sheets API</a></p>
+      <p>Usa las columnas A:C solo para la prueba. En cada corrida el notebook reemplaza sus datos y vuelve a leer la hoja para comprobar qué quedó escrito. <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateCellsRequest">API de Google Sheets</a></p>
     </section>
     <section id="job" aria-labelledby="titulo-job">
-      <h2 id="titulo-job">Programar dos actualizaciones al día</h2>
-      <p>En Jobs &amp; Pipelines, revisa la tarea del notebook y el historial de corridas. Los horarios de ejemplo son las 09:00 y las 15:00 en la zona de Santiago. La programación del job de clase queda pausada para ejecutar la demo manualmente. <a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#job/335407436054932">Abrir el job de demostración</a></p>
-      <p>Para conectar el aplicativo real, confirma la tabla definitiva de Perú, los encabezados que necesita y la cuenta que tendrá permiso de edición. <a href="https://docs.databricks.com/aws/en/notebooks/schedule-notebook-jobs">Programar un notebook en Databricks</a></p>
+      <h2 id="titulo-job">Cómo dejarlo programado</h2>
+      <p>En el job puedes ver qué pasó en cada corrida y dónde cambiar el horario. Dejamos las 09:00 y las 15:00, hora de Santiago, como ejemplo. El horario está pausado para poder correr la demo a mano en clase. <a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#job/335407436054932">Abrir el job</a></p>
+      <p>Cuando esté lista la tabla de Perú, queda confirmar qué columnas lee el aplicativo y darle permiso de edición a la cuenta que escribirá en la hoja.</p>
     </section>
   </main>
   <footer class="wrap">Material de apoyo para Tecfluid</footer>
