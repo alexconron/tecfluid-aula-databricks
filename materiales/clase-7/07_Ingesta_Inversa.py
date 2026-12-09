@@ -2,199 +2,116 @@
 # MAGIC %md
 # MAGIC # Clase 7 · De Databricks a Google Sheets
 # MAGIC
-# MAGIC Vamos a consultar tres órdenes de compra ficticias en Databricks y subirlas a una hoja de prueba. Después cambiaremos los datos y revisaremos qué quedó en la misma pestaña.
+# MAGIC Elige una tabla de Databricks y copia sus filas y encabezados a una pestaña de Google Sheets. Si vuelves a ejecutar el notebook, la pestaña queda con los datos que tenga la tabla en ese momento.
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 1. Elegir la versión de la muestra
+# MAGIC ## 1. Elegir la tabla y la pestaña
 # MAGIC
-# MAGIC Parte con `version_demo = 1` y `publicar = no`. Así puedes revisar los datos en Databricks antes de escribir en la hoja.
+# MAGIC En `tabla` escribe el nombre completo, por ejemplo `catalogo.esquema.tabla`. En `spreadsheet_id` pega el ID que aparece entre `/d/` y `/edit` en la URL de Google Sheets.
+# MAGIC
+# MAGIC Usa una pestaña dedicada a la exportación y comparte el archivo con la cuenta de servicio como editora. Los otros dos parámetros indican dónde está guardada su credencial en Databricks.
 
 # COMMAND ----------
 
-dbutils.widgets.dropdown("version_demo", "1", ["1", "2"])
-dbutils.widgets.dropdown("publicar", "no", ["no", "si"])
+dbutils.widgets.text("tabla", "")
 dbutils.widgets.text("spreadsheet_id", "")
 dbutils.widgets.text("pestana", "Demo CTF Peru")
 dbutils.widgets.text("secret_scope", "")
 dbutils.widgets.text("secret_key", "")
 
-# COMMAND ----------
+tabla = dbutils.widgets.get("tabla").strip()
+spreadsheet_id = dbutils.widgets.get("spreadsheet_id").strip()
+pestana = dbutils.widgets.get("pestana").strip()
+secret_scope = dbutils.widgets.get("secret_scope").strip()
+secret_key = dbutils.widgets.get("secret_key").strip()
 
-# MAGIC %md
-# MAGIC ## 2. Consultar las órdenes en Databricks
-# MAGIC
-# MAGIC La consulta devuelve el número de orden, el estado y el monto en soles. Revisa en la salida que cada orden aparezca una sola vez.
-
-# COMMAND ----------
-
-version = dbutils.widgets.get("version_demo")
-if version not in ("1", "2"):
-    raise ValueError("Selecciona la versión 1 o 2.")
-
-consultas = {
-    "1": """
-        SELECT * FROM VALUES
-            ('PE-001', 'En proceso', 120),
-            ('PE-002', 'Pendiente', 80),
-            ('PE-003', 'Cerrado', 200)
-        AS demo(orden_id, estado, monto_pen)
-        ORDER BY orden_id
-    """,
-    "2": """
-        SELECT * FROM VALUES
-            ('PE-001', 'Cerrado', 140),
-            ('PE-003', 'Cerrado', 200),
-            ('PE-004', 'Pendiente', 95)
-        AS demo(orden_id, estado, monto_pen)
-        ORDER BY orden_id
-    """,
-}
-datos = spark.sql(consultas[version])
-display(datos)
-filas = [datos.columns, *[list(fila) for fila in datos.collect()]]
-ids = [fila[0] for fila in filas[1:]]
-if len(ids) != len(set(ids)):
-    raise ValueError("Hay órdenes duplicadas en la salida.")
+if not all((tabla, spreadsheet_id, pestana, secret_scope, secret_key)):
+    raise ValueError("Completa tabla, spreadsheet_id, pestana, secret_scope y secret_key.")
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 3. Preparar las filas para Google Sheets
+# MAGIC ## 2. Leer la tabla en Databricks
 # MAGIC
-# MAGIC Sheets recibe primero los encabezados y después las filas. Le pedimos que reemplace los valores de las columnas A:C de la pestaña de prueba. Si el nuevo corte tiene menos filas, se borran los valores que sobran.
+# MAGIC `spark.table()` lee la tabla que elegiste. La vista de abajo muestra las primeras filas. Al escribir, usamos todas las columnas y filas.
 
 # COMMAND ----------
+
+datos = spark.table(tabla)
+display(datos.limit(10))
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## 3. Escribir en Google Sheets
+# MAGIC
+# MAGIC Se escriben los encabezados y las filas desde A1. Si esta vez hay menos datos, se borran los valores que sobran en esa pestaña.
+
+# COMMAND ----------
+
+import json
+import math
+from urllib.parse import quote
+
+from google.auth.transport.requests import AuthorizedSession
+from google.oauth2 import service_account
+
 
 def celda(valor):
     if valor is None:
         return {}
     if isinstance(valor, bool):
         return {"userEnteredValue": {"boolValue": valor}}
-    if isinstance(valor, (int, float)):
+    if isinstance(valor, int) and abs(valor) < 10**15:
+        return {"userEnteredValue": {"numberValue": valor}}
+    if isinstance(valor, float) and math.isfinite(valor):
         return {"userEnteredValue": {"numberValue": valor}}
     return {"userEnteredValue": {"stringValue": str(valor)}}
 
 
-def preparar_actualizacion(propiedades, filas):
-    cuadricula = propiedades["gridProperties"]
-    if len(filas) > cuadricula["rowCount"] or len(filas[0]) > cuadricula["columnCount"]:
-        raise ValueError("Amplía la cuadrícula de la pestaña de pruebas antes de publicar.")
-    return {
-        "requests": [{
-            "updateCells": {
-                "range": {
-                    "sheetId": propiedades["sheetId"],
-                    "startRowIndex": 0,
-                    "startColumnIndex": 0,
-                    "endColumnIndex": len(filas[0]),
-                },
-                "rows": [{"values": [celda(valor) for valor in fila]} for fila in filas],
-                "fields": "userEnteredValue",
-            }
-        }]
-    }
+credenciales = service_account.Credentials.from_service_account_info(
+    json.loads(dbutils.secrets.get(scope=secret_scope, key=secret_key), strict=False),
+    scopes=["https://www.googleapis.com/auth/spreadsheets"],
+)
+url = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}"
 
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## 4. Escribir en la pestaña de prueba
-# MAGIC
-# MAGIC 1. Crea una pestaña de prueba y dale permiso de edición a la cuenta de servicio.
-# MAGIC 2. Completa `spreadsheet_id` y `pestana`. En `secret_scope` y `secret_key` van los nombres con que Databricks encuentra la credencial.
-# MAGIC 3. Cambia `publicar` a `si` y ejecuta el notebook completo.
-# MAGIC
-# MAGIC Si falta `google.auth`, agrega `google-auth` y `requests` al entorno del notebook.
-
-# COMMAND ----------
-
-
-def publicar_y_leer(filas):
-    import json
-    from urllib.parse import quote
-
-    import requests
-    from google.auth.transport.requests import AuthorizedSession
-    from google.oauth2 import service_account
-
-    spreadsheet_id = dbutils.widgets.get("spreadsheet_id").strip()
-    pestana = dbutils.widgets.get("pestana").strip()
-    scope = dbutils.widgets.get("secret_scope").strip()
-    key = dbutils.widgets.get("secret_key").strip()
-    if not all([spreadsheet_id, pestana, scope, key]):
-        raise ValueError("Completa spreadsheet_id, pestana, secret_scope y secret_key.")
-
-    credenciales = service_account.Credentials.from_service_account_info(
-        json.loads(dbutils.secrets.get(scope=scope, key=key), strict=False),
-        scopes=["https://www.googleapis.com/auth/spreadsheets"],
+with AuthorizedSession(credenciales) as sesion:
+    respuesta = sesion.get(url, params={"fields": "sheets(properties)"}, timeout=30)
+    respuesta.raise_for_status()
+    propiedades = next(
+        (hoja["properties"] for hoja in respuesta.json()["sheets"]
+         if hoja["properties"]["title"] == pestana),
+        None,
     )
-    url = f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}"
+    if propiedades is None or propiedades.get("sheetType") != "GRID":
+        raise ValueError("Revisa el nombre de la pestaña. Debe ser una pestaña normal de Google Sheets.")
 
-    def obtener_json(respuesta, operacion):
-        if not respuesta.ok:
-            raise RuntimeError(f"{operacion} falló con HTTP {respuesta.status_code}.")
-        return respuesta.json()
+    filas = [{"values": [celda(nombre) for nombre in datos.columns]}]
+    for fila in datos.toLocalIterator():
+        filas.append({"values": [celda(valor) for valor in fila]})
 
-    try:
-        with AuthorizedSession(credenciales) as sesion:
-            metadatos = obtener_json(
-                sesion.get(url, params={"fields": "sheets(properties)"}, timeout=30),
-                "Consultar pestañas",
-            )
-            propiedades = next(
-                (hoja["properties"] for hoja in metadatos["sheets"]
-                 if hoja["properties"]["title"] == pestana),
-                None,
-            )
-            if propiedades is None or propiedades.get("sheetType") != "GRID":
-                raise ValueError("Crea y selecciona una pestaña normal de pruebas.")
+    sheet_id = propiedades["sheetId"]
+    cuadricula = propiedades["gridProperties"]
+    solicitudes = []
+    for dimension, necesarias, actuales in (
+        ("ROWS", len(filas), cuadricula["rowCount"]),
+        ("COLUMNS", len(datos.columns), cuadricula["columnCount"]),
+    ):
+        if necesarias > actuales:
+            solicitudes.append({"appendDimension": {
+                "sheetId": sheet_id, "dimension": dimension, "length": necesarias - actuales,
+            }})
 
-            obtener_json(
-                sesion.post(f"{url}:batchUpdate", json=preparar_actualizacion(propiedades, filas), timeout=45),
-                "Publicar en Google Sheets",
-            )
-            rango = quote("'" + pestana.replace("'", "''") + "'!A:C", safe="")
-            resultado = obtener_json(
-                sesion.get(f"{url}/values/{rango}", params={"valueRenderOption": "UNFORMATTED_VALUE"}, timeout=30),
-                "Leer de vuelta",
-            )
-    except requests.exceptions.RequestException as error:
-        raise RuntimeError("Falló la conexión con Google Sheets. Revisa acceso de red y vuelve a ejecutar.") from error
+    solicitudes.append({"updateCells": {
+        "range": {"sheetId": sheet_id},
+        "rows": filas,
+        "fields": "userEnteredValue",
+    }})
+    respuesta = sesion.post(f"{url}:batchUpdate", json={"requests": solicitudes}, timeout=120)
+    if not respuesta.ok:
+        mensaje = respuesta.json().get("error", {}).get("message", respuesta.reason)
+        raise RuntimeError(f"Google Sheets devolvió HTTP {respuesta.status_code}. {mensaje}")
 
-    return resultado.get("values", [])
-
-
-# COMMAND ----------
-
-publicar = dbutils.widgets.get("publicar")
-if publicar not in ("no", "si"):
-    raise ValueError("El parámetro publicar debe ser no o si.")
-filas_en_hoja = publicar_y_leer(filas) if publicar == "si" else None
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## 5. Comprobar qué quedó en la hoja
-# MAGIC
-# MAGIC El notebook compara la hoja con el resultado de la consulta. Cambia a `version_demo = 2`, ejecuta de nuevo con `publicar = si` y abre la misma pestaña.
-# MAGIC
-# MAGIC - ¿La orden PE-001 quedó cerrada por 140 soles?
-# MAGIC - ¿Salió PE-002 y apareció PE-004?
-# MAGIC - ¿PE-003 sigue con el mismo estado y monto?
-
-# COMMAND ----------
-
-if filas_en_hoja is not None:
-    if filas_en_hoja != filas:
-        raise RuntimeError("Google Sheets contiene valores distintos a la salida de Databricks.")
-    print(f"Versión {version} publicada y verificada. Filas: {len(ids)}.")
-else:
-    print(f"Vista previa de la versión {version}. Filas: {len(ids)}. Órdenes: {', '.join(ids)}.")
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## 6. Revisar el job
-# MAGIC
-# MAGIC Abre el job **Tecfluid Clase 07 - Ingesta inversa a Google Sheets** y busca en **Runs** la corrida que dejó la versión 2. En **Schedules** están las 09:00 y las 15:00 de Santiago como ejemplo. El horario está pausado.
+print(f"{len(filas) - 1} filas de {tabla} copiadas a {pestana}.")
