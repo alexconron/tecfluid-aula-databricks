@@ -7,7 +7,7 @@
     "pause_status": "PAUSED"
   },
   "parameters": [
-    {"name": "tabla", "default": "clase_dbx.clase_04_demo.gold_sap_lineas_por_orden"},
+    {"name": "tabla", "default": ""},
     {"name": "spreadsheet_id", "default": ""},
     {"name": "pestana", "default": "Demo CTF Peru"},
     {"name": "secret_scope", "default": ""},
