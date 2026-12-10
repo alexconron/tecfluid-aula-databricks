@@ -1,20 +1,5 @@
 # Databricks notebook source
-# MAGIC %md
-# MAGIC # Clase 7 · De Databricks a Google Sheets
-# MAGIC
-# MAGIC Elige una tabla de Databricks y copia sus filas y encabezados a una pestaña de Google Sheets. Si vuelves a ejecutar el notebook, la pestaña queda con los datos que tenga la tabla en ese momento.
-
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## 1. Elegir la tabla y la pestaña
-# MAGIC
-# MAGIC En `tabla` escribe el nombre completo, por ejemplo `catalogo.esquema.tabla`. En `spreadsheet_id` pega el ID que aparece entre `/d/` y `/edit` en la URL de Google Sheets.
-# MAGIC
-# MAGIC Usa una pestaña dedicada a la exportación y comparte el archivo con la cuenta de servicio como editora. Los otros dos parámetros indican dónde está guardada su credencial en Databricks.
-
-# COMMAND ----------
-
+# Parámetros
 dbutils.widgets.text("tabla", "")
 dbutils.widgets.text("spreadsheet_id", "")
 dbutils.widgets.text("pestana", "Demo CTF Peru")
@@ -32,25 +17,11 @@ if not all((tabla, spreadsheet_id, pestana, secret_scope, secret_key)):
 
 # COMMAND ----------
 
-# MAGIC %md
-# MAGIC ## 2. Leer la tabla en Databricks
-# MAGIC
-# MAGIC `spark.table()` lee la tabla que elegiste. La vista de abajo muestra las primeras filas. Al escribir, usamos todas las columnas y filas.
-
-# COMMAND ----------
-
 datos = spark.table(tabla)
-display(datos.limit(10))
 
 # COMMAND ----------
 
-# MAGIC %md
-# MAGIC ## 3. Escribir en Google Sheets
-# MAGIC
-# MAGIC Se escriben los encabezados y las filas desde A1. Si esta vez hay menos datos, se borran los valores que sobran en esa pestaña.
-
-# COMMAND ----------
-
+# Escribir en Google Sheets
 import json
 import math
 from urllib.parse import quote
