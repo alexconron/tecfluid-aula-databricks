@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Apuntes y ejemplos para usar Genie en notebooks, consultas SQL, jobs y dashboards de Databricks.">
+  <title>Clase 6 · Cómo usar Genie en Databricks | Tecfluid</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    .pasos { padding-left: 1.25rem; }
+    .pasos li + li { margin-top: .65rem; }
+    .caso { margin: .75rem 0; padding: .85rem 1.15rem; border-left: .3rem solid var(--violet); background: var(--lavender); }
+    details { margin-top: .9rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #fff; }
+    summary { color: var(--violet); font-weight: 700; cursor: pointer; }
+    details p { margin: .65rem 0 0; }
+    .referencia { min-width: 0; }
+    .referencia th:first-child { width: auto; }
+    .referencia td { text-align: left; }
+    .importes { min-width: 36rem; }
+    .importes td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    caption { padding: .5rem .65rem; text-align: left; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
+      <h1>Cómo usar Genie en Databricks</h1>
+      <p>Apuntes de la clase 6 · Viernes 4 de diciembre</p>
+      <nav aria-label="Curso y secciones de la clase">
+        <a href="index.html#clase-6">Volver al curso</a>
+        <a href="clase-5.html">Clase 5</a>
+        <a href="clase-7.html">Clase 7</a>
+        <a href="#genie-code">Notebooks y SQL</a>
+        <a href="#corrida">Diagnosticar un job</a>
+        <a href="#tarea-genie">Tareas de Genie</a>
+        <a href="#ask-genie">Ask Genie</a>
+        <a href="#refacturacion">Ejemplo de importes</a>
+        <a href="#moneda">Conversión a dólares</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="genie-code" aria-labelledby="titulo-genie-code">
+      <h2 id="titulo-genie-code">Entender código y generar consultas con Genie Code</h2>
+      <h3>En un notebook</h3>
+      <p>Selecciona una celda y escribe <code>/explain</code> en el chat para pedir una explicación. También puedes generar código a partir de una instrucción o revisar las sugerencias de autocompletado mientras escribes. <a href="https://docs.databricks.com/aws/en/notebooks/code-assistant">Genie Code en notebooks</a></p>
+      <blockquote class="caso">Explícame en qué línea se convierte el importe a decimal y qué entrada produciría un error.</blockquote>
+      <h3>En el editor SQL</h3>
+      <p>Usa <code>@</code> para dar contexto con la tabla o consulta que estás revisando. Antes de ejecutar el SQL generado, verifica qué columnas usa, por qué campo agrupa y qué filtros aplica. <a href="https://docs.databricks.com/aws/en/notebooks/ds-agent">Contexto y generación de SQL con Genie Code</a></p>
+      <blockquote class="caso">Cuenta las filas con monto bruto nulo y las filas con saldo pendiente nulo, por origen. Incluye el total de filas y dime si falta alguna columna para hacer la comparación.</blockquote>
+    </section>
+    <section id="corrida" aria-labelledby="titulo-corrida">
+      <h2 id="titulo-corrida">Revisar una corrida fallida</h2>
+      <p>En <strong>Jobs &amp; Pipelines</strong>, abre el job y entra a <strong>Runs</strong>. Selecciona la corrida y abre la primera tarea fallida de la rama afectada. Lee el mensaje y la salida. Si Bronze aparece omitida porque falló Landing, el diagnóstico empieza en Landing.</p>
+      <p>En la corrida de prueba, Bronze falló al convertir <code>1.234,56</code> a decimal y Silver quedó omitida. Abre <strong>Diagnose Error</strong> en Bronze si aparece y pregunta qué entrada causó el error. Ejecuta el job de prueba con <code>importe = 1234.56</code> para comprobar si ambas tareas terminan. <a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#job/164607275299778/run/273692496523031">Corrida de prueba de la clase 06</a></p>
+      <ul class="pasos">
+        <li><strong>Archivo no encontrado.</strong> Compara la ruta y el nombre que intentó abrir Bronze con lo que dejó Landing en esa corrida.</li>
+        <li><strong>Pestaña no encontrada.</strong> Abre la copia del Excel que usó el job y compara el nombre de la pestaña con el campo <code>sheet</code> del YAML.</li>
+        <li><strong>Error de sintaxis en YAML.</strong> Revisa la línea indicada en la configuración que leyó la tarea y la indentación de las líneas anteriores.</li>
+      </ul>
+      <p>Si el problema fue temporal, verifica que la dependencia esté disponible y reintenta la tarea según corresponda. Si la ruta, la pestaña o el YAML están mal, corrige la configuración y luego reintenta. <a href="https://docs.databricks.com/aws/en/jobs/repair-job-failures">Diagnóstico y reparación de corridas en Databricks</a></p>
+    </section>
+    <section id="tarea-genie" aria-labelledby="titulo-tarea-genie">
+      <h2 id="titulo-tarea-genie">Ejecutar un prompt como tarea del job</h2>
+      <p>Si está disponible en tu workspace, selecciona <strong>Add task</strong> y el tipo <strong>Genie Code</strong>. La tarea ejecuta el prompt con aprobación automática y deja su respuesta y un enlace a la conversación en la salida de la corrida. <a href="https://docs.databricks.com/aws/en/jobs/tasks/genie-code">Configuración de una tarea de Genie Code</a></p>
+      <blockquote class="caso">Usa la salida de la tarea anterior y resume en tres líneas cuántos registros se procesaron y si hubo anomalías.</blockquote>
+    </section>
+    <section id="ask-genie" aria-labelledby="titulo-ask-genie">
+      <h2 id="titulo-ask-genie">Consultar datos de negocio con Ask Genie</h2>
+      <p>En un dashboard publicado con Genie habilitado, abre <strong>Ask Genie</strong>. Puedes seleccionar un gráfico para darle contexto o preguntar directamente en un Genie Agent. Revisa los filtros, el período y el SQL de respaldo cuando esté disponible. <a href="https://docs.databricks.com/aws/en/dashboards/genie-spaces">Ask Genie en dashboards</a></p>
+      <blockquote class="caso">¿Qué KAM quedaron por debajo del presupuesto en octubre de 2026? Muestra el presupuesto, el realizado y la diferencia. Indica cuáles tienen el realizado vacío.</blockquote>
+    </section>
+    <section id="refacturacion" aria-labelledby="titulo-refacturacion">
+      <h2 id="titulo-refacturacion">Rastrear un saldo vacío o un importe fuera de rango</h2>
+      <p class="caso">Parte por un folio y el campo que esperas ver. El monto bruto es el importe de la factura y el saldo pendiente es lo que queda por pagar. Si el Excel solo informa el monto bruto, comprueba qué fuente aporta el saldo antes de tocar la conversión.</p>
+      <ol class="pasos">
+        <li><strong>Landing.</strong> Busca el folio en la copia del Excel de esa corrida. Confirma si la columna esperada existe y tiene un valor.</li>
+        <li><strong>Bronze.</strong> Busca el mismo folio y compara el valor tal como quedó cargado. Si ya difiere del Excel, revisa la lectura de la hoja y la inferencia de tipos.</li>
+        <li><strong>Silver.</strong> Compara el texto de origen con el valor convertido. <code>TRY_CAST</code> puede devolver <code>NULL</code> cuando el texto es inválido para el tipo de destino. También puede devolver un número válido con un valor equivocado si interpreta mal el separador. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/try_cast">Referencia de TRY_CAST</a></li>
+        <li><strong>Gold.</strong> Si el valor anterior cuadra, revisa la clave del cruce y qué fuente alimenta la columna final. Comprueba cuántas filas quedan para el folio.</li>
+      </ol>
+      <h3>Cómo cambia el resultado al leer los separadores</h3>
+      <div class="table-scroll" role="region" aria-label="Comparación de conversiones de importes" tabindex="0">
+        <table class="referencia importes">
+          <caption>Ejemplo ficticio. Los resultados SQL usan punto decimal.</caption>
+          <thead><tr><th scope="col">Texto en Bronze</th><th scope="col">Formato de origen</th><th scope="col">Conversión directa</th><th scope="col">Regla chilena para todos</th><th scope="col">Importe esperado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>1.234,56</code></th><td>Chileno</td><td><code>NULL</code></td><td><code>1234.56</code></td><td><code>1234.56</code></td></tr>
+            <tr><th scope="row"><code>1.250</code></th><td>Chileno</td><td><code>1.25</code></td><td><code>1250.00</code></td><td><code>1250.00</code></td></tr>
+            <tr><th scope="row"><code>1,234.56</code></th><td>Estadounidense</td><td><code>NULL</code></td><td><code>1.23</code></td><td><code>1234.56</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>1.250</code> admite dos lecturas. Usa el formato confirmado del archivo y deja los casos ambiguos pendientes de revisión. Conserva el cero cuando venga informado como tal.</p>
+      <p><a href="materiales/clase-6/06_Diagnostico_Importes.sql" download>Descargar el SQL con los siete casos de ejemplo</a></p>
+    </section>
+    <section id="ia" aria-labelledby="titulo-ia">
+      <h2 id="titulo-ia">Comprobar una hipótesis de Genie Code</h2>
+      <p>Si la corrida falló, <strong>Diagnose Error</strong> abre el diagnóstico de Genie Code. Si el job terminó y el problema está en el dato, formula la consulta con la etapa, el tipo de dato, el valor esperado y el valor obtenido. <a href="https://docs.databricks.com/aws/en/jobs/repair-job-failures#use-genie-code-to-diagnose-errors">Genie Code en corridas fallidas</a></p>
+      <details>
+        <summary>Ejemplo de consulta para el asistente</summary>
+        <p>En Bronze llega <code>1.234,56</code> como texto de un Excel en formato chileno. En Silver espero <code>1234.56</code>, pero <code>TRY_CAST</code> devuelve <code>NULL</code>. Dame una hipótesis y una consulta SQL para comprobarla con datos ficticios. Incluye un valor en formato estadounidense y otro sin formato confirmado para revisar qué pasa con la misma regla.</p>
+      </details>
+      <p>Compara la salida con un importe conocido del origen antes de cambiar la transformación. En el ejemplo, la regla chilena recupera <code>1234.56</code> para el primer texto y reduce el tercero a <code>1.23</code>.</p>
+    </section>
+    <section id="moneda" aria-labelledby="titulo-moneda">
+      <h2 id="titulo-moneda">Convertir pesos a dólares</h2>
+      <p>Una vez validado el importe, define qué fecha rige el tipo de cambio con negocio. Si la tasa está expresada en pesos por dólar, divide el monto en CLP por esa tasa. Por ejemplo, <strong>90.000 CLP ÷ 900 CLP por USD = 100 USD</strong>, con una tasa ficticia.</p>
+      <p>Guarda el monto original, la tasa aplicada y su fecha. Con esos datos puedes reproducir el cálculo aunque la tasa cambie.</p>
+    </section>
+    <section aria-labelledby="titulo-cierre">
+      <h2 id="titulo-cierre">Qué dejar como evidencia</h2>
+      <p>Registra el folio, el campo, el valor esperado, el valor observado, la primera etapa donde difieren y el enlace a la corrida o consulta.</p>
+      <p class="caso"><strong>Ejemplo ficticio.</strong> F-001, monto bruto. Bronze conserva <code>1.234,56</code>, pero Silver devuelve <code>NULL</code> al convertirlo. Con formato chileno confirmado, la consulta de control devuelve <code>1234.56</code>.</p>
+    </section>
+  </main>
+  <footer class="wrap">Material de apoyo para Tecfluid</footer>
+</body>
+</html>

@@ -12,10 +12,11 @@
     <div class="wrap">
       <p class="brand">Tecfluid <span>· Backspace by Apiux</span></p>
       <h1>De Databricks a Google Sheets</h1>
-      <p>Clase 7</p>
+      <p>Clase 7 · Viernes 11 de diciembre</p>
       <nav aria-label="Curso y secciones de la clase">
         <a href="index.html#clase-7">Volver al curso</a>
-        <a href="#demo">Cómo probarlo</a>
+        <a href="#demo">Apuntes de la práctica</a>
+        <a href="#validacion">Validar el resultado</a>
         <a href="#job">Job</a>
         <a href="clase-8.html">Clase 8</a>
       </nav>
@@ -28,16 +29,23 @@
       <p><a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#notebook/1756726403415249">Abrir el notebook en Databricks</a> · <a href="materiales/clase-7/07_Ingesta_Inversa.py" download>Descargar el notebook</a></p>
     </section>
     <section id="demo" aria-labelledby="titulo-demo">
-      <h2 id="titulo-demo">Cómo probarlo</h2>
+      <h2 id="titulo-demo">Apuntes de la práctica</h2>
       <ol>
         <li>En <code>tabla</code>, escribe el nombre completo de la tabla que quieres copiar, por ejemplo <code>catalogo.esquema.tabla</code>. Si abres el job de la clase, ya tiene una tabla de ejemplo configurada.</li>
         <li>Elige una pestaña dedicada a la exportación. Comparte el archivo con la cuenta de servicio como editora. Completa <code>spreadsheet_id</code>, <code>pestana</code>, <code>secret_scope</code> y <code>secret_key</code>.</li>
         <li>Ejecuta el notebook y abre la pestaña. Si quieres probar con otra tabla, cambia el nombre en <code>tabla</code> y vuelve a ejecutar.</li>
       </ol>
     </section>
+    <section id="validacion" aria-labelledby="titulo-validacion">
+      <h2 id="titulo-validacion">Validar la exportación</h2>
+      <ol>
+        <li>Abre la pestaña y compara los encabezados, una muestra de filas y el conteo que informa el notebook con la tabla de origen.</li>
+        <li>Ejecuta otra vez con una tabla de prueba distinta o con una versión actualizada de la misma tabla. Comprueba que la pestaña refleja la segunda corrida y que no quedaron filas de la anterior.</li>
+      </ol>
+    </section>
     <section id="job" aria-labelledby="titulo-job">
       <h2 id="titulo-job">Correrlo desde un job</h2>
-      <p>El job usa los mismos parámetros del notebook. Dejamos las 09:00 y las 15:00 de Santiago como ejemplo, con el horario pausado. <a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#job/335407436054932">Abrir el job</a></p>
+      <p>El job usa los mismos parámetros del notebook. Dejamos las 09:00 y las 15:00 de Santiago como ejemplo, con el horario pausado. <a href="https://dbc-84d0514c-be3e.cloud.databricks.com/?o=7474659775117711#job/335407436054932">Abrir el job</a> · <a href="materiales/clase-7/job-ingesta-inversa.json" download>Descargar la configuración del job</a></p>
     </section>
   </main>
   <footer class="wrap">Material de apoyo para Tecfluid</footer>
